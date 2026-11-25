@@ -740,8 +740,10 @@ static void ipa3_copy_qmi_flt_rule_ex(
 	 */
 	flt_spec_ptr = (struct ipa_filter_spec_ex_type_v01 *) flt_spec_ptr_void;
 
-	q6_ul_flt_rule_ptr->ip = flt_spec_ptr->ip_type;
-	q6_ul_flt_rule_ptr->action = flt_spec_ptr->filter_action;
+	q6_ul_flt_rule_ptr->ip = (enum ipa_ip_type)(IPA_IP_v4 +
+		(flt_spec_ptr->ip_type - QMI_IPA_IP_TYPE_V4_V01));
+	q6_ul_flt_rule_ptr->action = (enum ipa_flt_action)(IPA_PASS_TO_ROUTING +
+		(flt_spec_ptr->filter_action - QMI_IPA_FILTER_ACTION_SRC_NAT_V01));
 	if (flt_spec_ptr->is_routing_table_index_valid == true)
 		q6_ul_flt_rule_ptr->rt_tbl_idx =
 		flt_spec_ptr->route_table_index;

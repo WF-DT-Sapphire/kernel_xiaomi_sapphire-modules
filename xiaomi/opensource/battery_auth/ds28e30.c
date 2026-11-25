@@ -550,7 +550,7 @@ int standard_cmd_flow(unsigned char *write_buf, int write_len,
 		crc2_retry < DS_CMD_RETRY);
 }
 
-int ds28e30_read_ROMNO_MANID_HardwareVersion()
+int ds28e30_read_ROMNO_MANID_HardwareVersion(void)
 {
 	unsigned char i, temp = 0, buf[10], pg = 0, flag;
 
