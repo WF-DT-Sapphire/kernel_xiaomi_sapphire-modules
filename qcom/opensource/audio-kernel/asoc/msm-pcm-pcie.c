@@ -1051,7 +1051,7 @@ static int msm_pcm_pcie_open(struct inode *inode, struct file *filp)
 	return 0;
 }
 
-static void msm_pcm_pcie_cancel_timers()
+static void msm_pcm_pcie_cancel_timers(void)
 {
 	trace_printk("%s\n", __func__);
 
