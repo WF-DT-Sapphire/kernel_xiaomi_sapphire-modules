@@ -723,7 +723,7 @@ static int mi_thermal_notifier_event_callback(struct notifier_block *notifier,
 {
 	if (event == MI_THERMAL_BOARD_TEMP_EVENT) {
 		info->thermal_board_temp = *(int *)val;
-		pr_err("%s: get thermal_board_temp: %d\n", __func__, info->thermal_board_temp);
+		pr_debug("%s: get thermal_board_temp: %d\n", __func__, info->thermal_board_temp);
 	} else {
 		pr_err("%s: not supported mi_thermal_notifier_event_callback: %d\n", __func__, (int)event);
 	}
