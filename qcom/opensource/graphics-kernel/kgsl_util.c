@@ -25,11 +25,17 @@
 bool kgsl_regulator_disable_wait(struct regulator *reg, u32 timeout)
 {
 	ktime_t tout = ktime_add_us(ktime_get(), timeout * 1000);
+	int ret;
 
 	if (IS_ERR_OR_NULL(reg))
 		return true;
 
-	regulator_disable(reg);
+	ret = regulator_disable(reg);
+	if (ret) {
+		pr_err_ratelimited("kgsl: regulator_disable failed: %pe\n",
+				   ERR_PTR(ret));
+		return false;
+	}
 
 	for (;;) {
 		if (!regulator_is_enabled(reg))
