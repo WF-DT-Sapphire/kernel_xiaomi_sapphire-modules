@@ -4971,15 +4971,19 @@ static QDF_STATUS wma_update_supported_bands(
 		wma_err("NULL new supported band variable");
 		return QDF_STATUS_E_FAILURE;
 	}
-	switch (supported_bands) {
+	/* Firmware reports a bitmask, including combinations of enum values. */
+	switch ((uint32_t)supported_bands) {
 	case WLAN_2G_CAPABILITY:
 		*new_supported_bands |= WMI_11G_CAPABILITY;
 		break;
 	case WLAN_5G_CAPABILITY:
 		*new_supported_bands |= WMI_11A_CAPABILITY;
 		break;
+	case WLAN_2G_CAPABILITY | WLAN_5G_CAPABILITY:
+		*new_supported_bands |= WMI_11G_CAPABILITY | WMI_11A_CAPABILITY;
+		break;
 	default:
-		wma_err("wrong supported band");
+		wma_err("wrong supported band: %#x", supported_bands);
 		status = QDF_STATUS_E_FAILURE;
 		break;
 	}

@@ -412,7 +412,7 @@ void monitor_low_fast_strategy(void)
 	int thermal_vote_current;
 
 	if (count++ == 5) {
-		pr_err("%s soc = %d, thermal_level = %d, thermal_board_temp = %d, pd_active = %d, low_fast_plugin_flag = %d, low_fast_enable = %d, screen_state = %d, b_flag = %d\n",
+		pr_info("%s soc = %d, thermal_level = %d, thermal_board_temp = %d, pd_active = %d, low_fast_plugin_flag = %d, low_fast_enable = %d, screen_state = %d, b_flag = %d\n",
 			__func__, info->soc, info->thermal_level, info->thermal_board_temp, info->pd_active, info->low_fast_plugin_flag,
 			info->smart_charge[SMART_CHG_LOW_FAST].active_status, info->screen_state, info->b_flag);
 		count = 0;
@@ -566,7 +566,7 @@ void xm_charge_update_date(void)
 	get_drop_floatvolatge();
 
 	if (count++ == 5) {
-		pr_err("%s raw_soc = %d, soc = %d, pd_active = %d, fv_ageing = %d\n",
+		pr_info("%s raw_soc = %d, soc = %d, pd_active = %d, fv_ageing = %d\n",
 			__func__, info->raw_soc, info->soc, info->pd_active, info->fv_ageing);
 		count = 0;
 	}

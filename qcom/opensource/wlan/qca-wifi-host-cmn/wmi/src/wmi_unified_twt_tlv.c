@@ -1121,7 +1121,7 @@ static QDF_STATUS extract_twt_cap_service_ready_ext2_tlv(
 
 	twt_caps = param_buf->twt_caps;
 	if (!twt_caps)
-		return QDF_STATUS_E_INVAL;
+		return QDF_STATUS_E_NOSUPPORT;
 
 	var->twt_ack_support_cap = WMI_GET_BITS(twt_caps->twt_capability_bitmap,
 						0, 1);
@@ -2222,7 +2222,7 @@ static QDF_STATUS extract_twt_cap_service_ready_ext2_tlv(
 
 	twt_caps = param_buf->twt_caps;
 	if (!twt_caps)
-		return QDF_STATUS_E_INVAL;
+		return QDF_STATUS_E_NOSUPPORT;
 
 	var->twt_ack_support_cap = WMI_GET_BITS(twt_caps->twt_capability_bitmap,
 						0, 1);

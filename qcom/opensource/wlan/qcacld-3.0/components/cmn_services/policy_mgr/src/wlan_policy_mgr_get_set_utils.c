@@ -1561,6 +1561,11 @@ void policy_mgr_init_dbs_hw_mode(struct wlan_objmgr_psoc *psoc,
 	}
 
 	pm_ctx->num_dbs_hw_modes = num_dbs_hw_modes;
+	if (!num_dbs_hw_modes) {
+		pm_ctx->hw_mode.hw_mode_list = NULL;
+		return;
+	}
+
 	pm_ctx->hw_mode.hw_mode_list =
 		qdf_mem_malloc(sizeof(*pm_ctx->hw_mode.hw_mode_list) *
 		pm_ctx->num_dbs_hw_modes);

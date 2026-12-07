@@ -12236,7 +12236,7 @@ static QDF_STATUS extract_dbs_or_sbs_cap_service_ready_ext2_tlv(
 
 	dbs_or_sbs_caps = param_buf->dbs_or_sbs_cap_ext;
 	if (!dbs_or_sbs_caps)
-		return QDF_STATUS_E_INVAL;
+		return QDF_STATUS_E_NOSUPPORT;
 
 	*sbs_lower_band_end_freq = dbs_or_sbs_caps->sbs_lower_band_end_freq;
 

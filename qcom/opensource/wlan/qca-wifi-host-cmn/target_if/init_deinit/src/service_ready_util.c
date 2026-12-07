@@ -546,6 +546,9 @@ int init_deinit_populate_twt_cap_ext2(struct wlan_objmgr_psoc *psoc,
 
 	status = wmi_extract_twt_cap_service_ready_ext2(handle, event,
 							&param);
+	if (status == QDF_STATUS_E_NOSUPPORT)
+		return 0;
+
 	if (QDF_IS_STATUS_ERROR(status)) {
 		target_if_err("Extraction of twt capability failed");
 		goto exit;
@@ -571,8 +574,11 @@ int init_deinit_populate_dbs_or_sbs_cap_ext2(struct wlan_objmgr_psoc *psoc,
 
 	status = wmi_extract_dbs_or_sbs_cap_service_ready_ext2(handle, event,
 						&sbs_lower_band_end_freq);
+	if (status == QDF_STATUS_E_NOSUPPORT)
+		return 0;
+
 	if (QDF_IS_STATUS_ERROR(status)) {
-		target_if_err("Extraction of twt capability failed");
+		target_if_err("Extraction of DBS/SBS capability failed");
 		goto exit;
 	}
 	psoc_info = wlan_psoc_get_tgt_if_handle(psoc);

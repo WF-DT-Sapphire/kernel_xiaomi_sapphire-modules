@@ -1159,6 +1159,10 @@ QDF_STATUS ucfg_fwol_send_get_thermal_stats_cmd(struct wlan_objmgr_psoc *psoc,
 
 	if (!thermal_temp.therm_stats_offset ||
 	    !cap_info.fw_thermal_stats_cap) {
+		/* Boot-time setup is optional when the feature is unavailable. */
+		if (req_type == thermal_stats_init)
+			return QDF_STATUS_SUCCESS;
+
 		fwol_err("Command Disabled in Ini gThermalStatsTempOffset %d or not enabled in FW %d",
 			 thermal_temp.therm_stats_offset,
 			 cap_info.fw_thermal_stats_cap);
