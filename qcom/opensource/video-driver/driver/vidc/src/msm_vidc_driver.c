@@ -6195,6 +6195,11 @@ int msm_vidc_get_properties(struct msm_vidc_inst *inst)
 
 	for (i = 0; i < ARRAY_SIZE(fw_query_params); i++) {
 
+		/* Platforms without work routing have no HFI PIPE property. */
+		if (fw_query_params[i].hfi_prop_name == HFI_PROP_PIPE &&
+			!inst->capabilities->cap[PIPE].hfi_id)
+			continue;
+
 		if (is_decode_session(inst)) {
 			if (fw_query_params[i].hfi_prop_name == HFI_PROP_QUALITY_MODE)
 				continue;

@@ -251,8 +251,13 @@ int msm_vidc_s_fmt(void *instance, struct v4l2_format *f)
 		return -EINVAL;
 	}
 
-	if (!msm_vidc_allow_s_fmt(inst, f->type))
+	if (!msm_vidc_allow_s_fmt(inst, f->type)) {
+		if (f->type == INPUT_MPLANE || f->type == OUTPUT_MPLANE)
+			i_vpr_e(inst, "%s: rejected type %u format %ux%u fourcc %#x\n",
+				__func__, f->type, f->fmt.pix_mp.width,
+				f->fmt.pix_mp.height, f->fmt.pix_mp.pixelformat);
 		return -EBUSY;
+	}
 
 	if (inst->domain == MSM_VIDC_DECODER)
 		rc = msm_vdec_s_fmt(inst, f);
