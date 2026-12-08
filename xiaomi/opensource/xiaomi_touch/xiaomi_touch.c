@@ -53,26 +53,33 @@ static unsigned int xiaomi_touch_dev_poll(struct file *file,
 static long xiaomi_touch_dev_ioctl(struct file *file, unsigned int cmd,
 		unsigned long arg)
 {
-	int ret = -EINVAL;
+	int ret = 0;
 	int buf[MAX_BUF_SIZE] = {0,};
 	struct xiaomi_touch_pdata *pdata = file->private_data;
 	void __user *argp = (void __user *) arg;
-	struct xiaomi_touch_interface *touch_data = pdata->touch_data;
-	struct xiaomi_touch *dev = pdata->device;
+	struct xiaomi_touch_interface *touch_data;
+	struct xiaomi_touch *dev;
 	int user_cmd = _IOC_NR(cmd);
 
-	if (!pdata || !touch_data || !dev) {
+	if (!pdata || !pdata->touch_data || !pdata->device) {
 		pr_err("%s invalid memory\n", __func__);
 		return -ENOMEM;
 	}
 
+	touch_data = pdata->touch_data;
+	dev = pdata->device;
+
+	if (copy_from_user(buf, argp, sizeof(buf)))
+		return -EFAULT;
+
 	mutex_lock(&dev->mutex);
-	ret = copy_from_user(&buf, (int __user *)argp, sizeof(buf));
 	pr_info("%s cmd:%d, mode:%d, value:%d\n", __func__, user_cmd, buf[1], buf[2]);
 	switch (user_cmd) {
 	case SET_CUR_VALUE:
 		if (touch_data->setModeValue)
 			buf[0] = touch_data->setModeValue(buf[1], buf[2]);
+		else
+			buf[0] = -EOPNOTSUPP;
 		break;
 	case GET_CUR_VALUE:
 	case GET_DEF_VALUE:
@@ -80,18 +87,26 @@ static long xiaomi_touch_dev_ioctl(struct file *file, unsigned int cmd,
 	case GET_MAX_VALUE:
 		if (touch_data->getModeValue)
 			buf[0] = touch_data->getModeValue(buf[1], user_cmd);
+		else
+			buf[0] = -EOPNOTSUPP;
 		break;
 	case RESET_MODE:
 		if (touch_data->resetMode)
 			buf[0] = touch_data->resetMode(buf[1]);
+		else
+			buf[0] = -EOPNOTSUPP;
 		break;
 	case GET_MODE_VALUE:
-		if (touch_data->getModeValue)
+		if (touch_data->getModeAll)
 			ret = touch_data->getModeAll(buf[1], buf);
+		else
+			ret = -EOPNOTSUPP;
 		break;
 	case SET_LONG_VALUE:
 		if (touch_data->setModeLongValue)
 			ret = touch_data->setModeLongValue(buf[1], buf[2], &buf[3]);
+		else
+			ret = -EOPNOTSUPP;
 		break;
 	default:
 		pr_err("%s don't support mode\n", __func__);
@@ -99,10 +114,14 @@ static long xiaomi_touch_dev_ioctl(struct file *file, unsigned int cmd,
 		break;
 	}
 
-	if (ret >= 0)
-		ret = copy_to_user((int __user *)argp, &buf, sizeof(buf));
-	else
+	if (ret >= 0) {
+		if (copy_to_user(argp, buf, sizeof(buf)))
+			ret = -EFAULT;
+		else
+			ret = 0;
+	} else {
 		pr_err("%s can't get data from touch driver\n", __func__);
+	}
 
 	mutex_unlock(&dev->mutex);
 

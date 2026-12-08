@@ -1828,7 +1828,7 @@ static int fts_set_cur_value(int fts_mode, int fts_value)
 
 	if ((fts_mode >= Touch_Mode_NUM) || (fts_mode < 0)) {
 		FTS_ERROR("fts mode not support:%d", fts_mode);
-		return 0;
+		return -EOPNOTSUPP;
 	}
 
 	cur = &xiaomi_touch_interfaces.touch_mode[fts_mode][SET_CUR_VALUE];
