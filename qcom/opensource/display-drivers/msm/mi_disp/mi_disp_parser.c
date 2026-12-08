@@ -369,11 +369,14 @@ int mi_dsi_panel_parse_config(struct dsi_panel *panel)
 					panel->name, rc);
 		}
 	}
-	rc = dsi_panel_parse_wp_reg_read_config(panel);
-	if (rc) {
-		DSI_ERR("[%s] failed to get panel wp read infos, rc=%d\n",
-			panel->name, rc);
-		rc = 0;
+	/* A register read is optional when the bootloader supplies white point data. */
+	if (utils->get_property(utils->data, "mi,mdss-dsi-panel-wp-read-command", NULL)) {
+		rc = dsi_panel_parse_wp_reg_read_config(panel);
+		if (rc) {
+			DSI_ERR("[%s] failed to get panel wp read infos, rc=%d\n",
+				panel->name, rc);
+			rc = 0;
+		}
 	}
 
 	mi_dsi_panel_parse_round_corner_config(panel);

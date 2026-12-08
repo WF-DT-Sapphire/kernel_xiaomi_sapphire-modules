@@ -187,6 +187,7 @@ static void mi_disp_set_feature_work_handler(struct kthread_work *work)
 
 	mi_dsi_display_set_disp_param(dd_ptr->display, ctl);
 
+	kfree(ctl->tx_ptr);
 	kfree(cur_work);
 }
 
@@ -205,7 +206,10 @@ static int mi_disp_set_feature_queue_work(struct disp_display *dd_ptr,
 	cur_work->data = (u8 *)cur_work + sizeof(struct disp_work);
 	memcpy(cur_work->data, data, size);
 
-	kthread_queue_work(dd_ptr->worker, &cur_work->work);
+	if (!kthread_queue_work(dd_ptr->worker, &cur_work->work)) {
+		kfree(cur_work);
+		return -EBUSY;
+	}
 
 	return 0;
 }
@@ -236,6 +240,12 @@ static int mi_disp_ioctl_set_feature(struct disp_feature_client *client, void *d
 				get_disp_feature_id_name(ctl.feature_id), ctl.feature_val);
 
 			if (is_support_disp_feature_id(ctl.feature_id)) {
+				/* A nonblocking request cannot return worker output. */
+				if (req->base.flag == MI_DISP_FLAG_NONBLOCK && req->rx_len) {
+					ret = -EINVAL;
+					goto exit;
+				}
+
 				if (req->tx_len) {
 					ctl.tx_len = req->tx_len;
 					ctl.tx_ptr = kzalloc(ctl.tx_len, GFP_KERNEL);
@@ -260,6 +270,8 @@ static int mi_disp_ioctl_set_feature(struct disp_feature_client *client, void *d
 
 				if (req->base.flag == MI_DISP_FLAG_NONBLOCK) {
 					ret = mi_disp_set_feature_queue_work(dd_ptr, &ctl, sizeof(ctl));
+					if (!ret)
+						ctl.tx_ptr = NULL; /* Owned by the worker. */
 				} else {
 					ret = mi_dsi_display_set_disp_param(dd_ptr->display, &ctl);
 				}

@@ -229,57 +229,6 @@ int mi_dsi_panel_esd_irq_ctrl_locked(struct dsi_panel *panel,
 	return 0;
 }
 
-static void mi_disp_set_dimming_delayed_work_handler(struct kthread_work *work)
-{
-	struct disp_delayed_work *delayed_work = container_of(work,
-					struct disp_delayed_work, delayed_work.work);
-	struct dsi_panel *panel = (struct dsi_panel *)(delayed_work->data);
-	struct disp_feature_ctl ctl;
-
-	memset(&ctl, 0, sizeof(struct disp_feature_ctl));
-	ctl.feature_id = DISP_FEATURE_DIMMING;
-	ctl.feature_val = FEATURE_ON;
-
-	DISP_INFO("[%s] panel set backlight dimming on\n", panel->type);
-	mi_dsi_acquire_wakelock(panel);
-	mi_dsi_panel_set_disp_param(panel, &ctl);
-	mi_dsi_release_wakelock(panel);
-
-	kfree(delayed_work);
-}
-
-int mi_dsi_panel_tigger_dimming_delayed_work(struct dsi_panel *panel)
-{
-	int disp_id = 0;
-	struct disp_feature *df = mi_get_disp_feature();
-	struct disp_display *dd_ptr;
-	struct disp_delayed_work *delayed_work;
-
-	if (!panel) {
-		DISP_ERROR("invalid params\n");
-		return -EINVAL;
-	}
-
-	delayed_work = kzalloc(sizeof(*delayed_work), GFP_KERNEL);
-	if (!delayed_work) {
-		DISP_ERROR("failed to allocate delayed_work buffer\n");
-		return -ENOMEM;
-	}
-
-	disp_id = mi_get_disp_id(panel->type);
-	dd_ptr = &df->d_display[disp_id];
-
-	kthread_init_delayed_work(&delayed_work->delayed_work,
-			mi_disp_set_dimming_delayed_work_handler);
-	delayed_work->dd_ptr = dd_ptr;
-	delayed_work->wq = &dd_ptr->pending_wq;
-	delayed_work->data = panel;
-
-	return kthread_queue_delayed_work(dd_ptr->worker, &delayed_work->delayed_work,
-				msecs_to_jiffies(panel->mi_cfg.panel_on_dimming_delay));
-}
-
-
 static void mi_disp_timming_switch_delayed_work_handler(struct kthread_work *work)
 {
 	struct disp_delayed_work *delayed_work = container_of(work,
@@ -481,9 +430,8 @@ void mi_dsi_panel_update_last_bl_level(struct dsi_panel *panel, int brightness)
 
 	if ((mi_cfg->last_bl_level == 0 || mi_cfg->dimming_state == STATE_DIM_RESTORE) &&
 		brightness > 0 && !is_hbm_fod_on(panel) && !mi_cfg->in_fod_calibration) {
-		if (!panel->mi_cfg.dimming_need_update_speed)
-			mi_dsi_panel_tigger_dimming_delayed_work(panel);
-		else {
+		/* Sapphire has no standalone dimming on/off commands. */
+		if (mi_cfg->dimming_need_update_speed) {
 			mi_cfg->feature_val[DISP_FEATURE_DIMMING] = FEATURE_ON;
 			DISP_INFO("[%s] enable dimming setting.\n", panel->type);
 		}
@@ -3156,7 +3104,10 @@ int mi_dsi_panel_set_disp_param(struct dsi_panel *panel, struct disp_feature_ctl
 		break;
 	default:
 		/* sapphire: dimming, hbm_fod, fod calibration, fp/fold status... unsupported */
-		DISP_ERROR("invalid feature argument\n");
+		DISP_ERROR("unsupported feature %u (%s), value %d\n",
+			   ctl->feature_id, get_disp_feature_id_name(ctl->feature_id),
+			   ctl->feature_val);
+		rc = -EOPNOTSUPP;
 		break;
 	}
 exit:
