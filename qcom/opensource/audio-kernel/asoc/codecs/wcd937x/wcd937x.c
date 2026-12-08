@@ -2397,12 +2397,12 @@ static int aux_ext_spk_event(struct snd_soc_dapm_widget *w,
 
 	switch (event) {
 	case SND_SOC_DAPM_POST_PMU:
-		pr_err("%s: power on event %d\n", __func__, event);
+		pr_debug("%s: power on event %d\n", __func__, event);
 		if (aw87xxx_dev_0_pa(mode) == 0)
 			return 0;
 		return fsm_dev_0_pa(true, mode);
 	case SND_SOC_DAPM_PRE_PMD:
-		pr_err("%s: power off event %d\n", __func__, event);
+		pr_debug("%s: power off event %d\n", __func__, event);
 		if (aw87xxx_dev_0_pa(EXT_SPK_MODE_OFF) == 0)
 			ret = 0;
 		else
@@ -2423,12 +2423,12 @@ static int ear_ext_spk_event(struct snd_soc_dapm_widget *w,
 
 	switch (event) {
 	case SND_SOC_DAPM_POST_PMU:
-		pr_err("%s: power on event %d\n", __func__, event);
+		pr_debug("%s: power on event %d\n", __func__, event);
 		if (aw87xxx_dev_1_pa(mode) == 0)
 			return 0;
 		return fsm_dev_1_pa(true, mode);
 	case SND_SOC_DAPM_PRE_PMD:
-		pr_err("%s: power off event %d\n", __func__, event);
+		pr_debug("%s: power off event %d\n", __func__, event);
 		if (aw87xxx_dev_1_pa(EXT_SPK_MODE_OFF) == 0)
 			ret = 0;
 		else
